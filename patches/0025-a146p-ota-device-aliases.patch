@@ -1,7 +1,6 @@
 --- a/twrpinstall/install.cpp
 +++ b/twrpinstall/install.cpp
-@@ -197,8 +197,31 @@
- 
+@@ -198,6 +198,29 @@
    auto device = android::base::GetProperty("ro.product.device", "");
    auto pkg_device = get_value(metadata, "pre-device");
 -  if (pkg_device != device || pkg_device.empty()) {
@@ -33,4 +32,3 @@
 +               << " or one of the configured TWRP targets: " << target_devices;
      return INSTALL_ERROR;
    }
- 
