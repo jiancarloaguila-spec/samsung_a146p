@@ -3,6 +3,9 @@
 # to be imported explicitly or /efs and /sec_efs are never created.
 import /init.recovery.samsung.rc
 
+on early-init
+    exec_start a146p-identity
+
 on init
     setprop sys.usb.configfs 1
     setprop sys.usb.controller "musb-hdrc"
@@ -64,6 +67,16 @@ service twrpdiag /system/bin/sh /sbin/twrp-diag.sh
     user root
     group root
     seclabel u:r:recovery:s0
+
+# Reset only documented A146P identity values before TWRP starts. The
+# bootloader-owned ro.bootloader property and build fingerprint are untouched.
+service a146p-identity /system/bin/sh /system/bin/a146p_identity.sh
+    class default
+    oneshot
+    user root
+    group root
+    seclabel u:r:recovery:s0
+    disabled
 
 # Forces musb into peripheral mode only when usb_restrict=1 (see
 # usb_restrict.sh). usb_role_watch.sh can still switch to host later.

@@ -107,12 +107,13 @@ Never flash `preloader`, `lk`, `tee1`, or `tzar`.
 | Touch | Confirmed on hardware: `fts_ts` input device with real DOWN/UP events; FT8722 driver and firmware added |
 | Logical partitions / GSI | Confirmed in build-9 hardware logs: dynamic partitions are prepared from `super` |
 | Reboot / fastbootd | Confirmed in build-9 hardware logs: BCB/misc writes succeed and TWRP enters fastbootd |
-| ADB sideload | USB-state timeout guard added; detection/cancel behavior still needs hardware retest |
+| ADB sideload | USB-state timeout guard added; detection/cancel behavior still needs hardware retest. This transport path is separate from ZIP device assertions. |
 | `fastbootd` | Enabled; startup with `--fastboot` confirmed on hardware |
 | MTP / ADB | Configfs rules present; adb daemon confirmed running |
 | USB-OTG host | Build-16: a Type-C watcher switches MUSB to host and enables the 5 V boost automatically when an OTG adapter is attached. Build-19 fixed the GUI code so the stick appears as `USB-OTG` in **Mount** and **Install → Select Storage**, with no empty `Storage` entry; build-20 isolates that fix and tags itself `a146p-otgfix` for an unambiguous retest. The GUI USB Role button and `usb_role.sh device|host` remain as manual fallbacks. Build-16 hardware test confirmed auto attach/mount; the storage-list fix needs a retest on build-20 |
 | Vibrator | Patched to use `/sys/class/leds/vibrator` (the legacy `timed_output` path does not exist) |
-| `/data` decryption | Not implemented |
+| `/data` decryption | Not implemented. The checked-in stock recovery fstab confirms F2FS `/data` and ext4 `/metadata`, but does not contain normal-boot FBE options. Matching vendor firmware blobs/manifests and hardware testing are still required; no decryption success is claimed. |
+| Device identity / OTA aliases | Recovery is configured to keep `a146p` as its TWRP target and report Android device `a14xm`, product `a14xmxx`, and model `SM-A146P`; OTA metadata aliases are limited to those verified names. Hardware ZIP/sideload compatibility still requires device testing. |
 | Backup of logical partitions | Intentionally disabled |
 
 ## Build-9 fixes (hardware-confirmed where noted)
@@ -121,6 +122,7 @@ Never flash `preloader`, `lk`, `tee1`, or `tzar`.
 - **Logical partitions / GSI:** Fixed wipe/flash handling for dynamic/super partitions, enabling proper image flashing to logical partitions (e.g., GSI to `system`). Build-9 logs show all dynamic partitions prepared from `super`.
 - **Reboot / Fastbootd:** Fixed reboot handling (BCB/misc fallback). Build-9 logs show the reboot scripts writing the BCB correctly and TWRP entering fastbootd with `--fastboot`.
 - **ADB sideload:** Added a USB-state timeout guard to prevent sideload from getting stuck indefinitely; detection still needs hardware retest.
+- **Encryption diagnostics:** `twrp-diag.sh` records the recovery encryption properties, `/data` and `/metadata` fstab entries, filesystem support, and identity properties without reading key material or TEE logs. It does not enable or bypass encryption.
 - **Wipe behavior:** Dalvik/cache wipe no longer fails completely when `/data` cannot be mounted; empty/RO logical partition mount errors are handled more cleanly.
 
 ## Build-10 changes
