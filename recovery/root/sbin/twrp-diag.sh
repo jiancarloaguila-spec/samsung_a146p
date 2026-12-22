@@ -109,6 +109,25 @@ sleep 20
   echo "== relevant properties =="
   getprop 2>/dev/null | grep -iE 'ro\.hardware|sys\.usb|ro\.boot|servicemanager|twrp' | head -80
   echo
+  echo "== device identity properties =="
+  for p in ro.product.device ro.product.vendor.device ro.build.product \
+           ro.product.name ro.product.model ro.product.brand \
+           ro.product.manufacturer ro.bootloader ro.twrp.device \
+           ro.twrp.target.devices ro.build.fingerprint; do
+    echo "$p=$(getprop "$p" 2>/dev/null)"
+  done
+  echo
+  echo "== encryption properties (no key material) =="
+  for p in ro.crypto.state ro.crypto.type ro.crypto.metadata.enabled \
+           ro.crypto.metadata.encrypted vold.decrypt; do
+    echo "$p=$(getprop "$p" 2>/dev/null)"
+  done
+  echo "-- recovery fstab entries"
+  grep -E '^[[:space:]]*(/data|/metadata)[[:space:]]' \
+    /system/etc/recovery.fstab 2>/dev/null
+  echo "-- filesystem support"
+  grep -E 'f2fs|ext4' /proc/filesystems 2>/dev/null
+  echo
   echo "== filtered kernel log (boot / display / touch / storage) =="
   dmesg 2>/dev/null | grep -iE 'panic|oops|fatal|init:|recovery|panel|drm|himax|touch|input:|i2c|ufs|mmc|functionfs|musb|extcon|usb_notify|usb-storage|scsi|regulator' | tail -250
   echo
