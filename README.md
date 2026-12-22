@@ -116,6 +116,23 @@ Never flash `preloader`, `lk`, `tee1`, or `tzar`.
 | Device identity / OTA aliases | Recovery is configured to keep `a146p` as its TWRP target and report Android device `a14xm`, product `a14xmxx`, and model `SM-A146P`; OTA metadata aliases are limited to those verified names. Hardware ZIP/sideload compatibility still requires device testing. |
 | Backup of logical partitions | Intentionally disabled |
 
+### Android 15 FBE implementation boundary
+
+The checked-in stock **recovery** fstab confirms F2FS `/data` and ext4
+`/metadata`, but is not the normal-boot fstab and has no FBE or
+`keydirectory` options. The matching A146P vendor image, KeyMint/Gatekeeper
+manifests and TEE libraries have not been extracted into this tree, so this
+tree does not enable crypto or claim that its 40 MiB recovery can fit the
+required services.
+
+The [A14M MT6768 TWRP tree](https://github.com/Behrooz140/android_device_samsung_a14m)
+documents that TWRP 12.1's fscrypt path expects Keymaster 4 HIDL, while that
+phone uses KeyMint AIDL V1 and needs a custom TEEGRIS/KeyMint/Gatekeeper
+launcher and decrypt helper. That implementation is not a drop-in source for
+the A146P MT6833; it also changes EFS-related mount behavior, which this tree
+must not copy. A146P-specific firmware inspection and hardware tests are
+required before any decryption implementation is safe to add.
+
 ## Build-9 fixes (hardware-confirmed where noted)
 
 - **Touch:** Includes build-8 FT8722 touch fix (driver + firmware).
