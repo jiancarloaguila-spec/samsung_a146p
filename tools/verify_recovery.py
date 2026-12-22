@@ -272,6 +272,8 @@ def main():
     recovery_bin = entries.get("system/bin/recovery", (0, b""))[1]
     check("recovery binary carries patch 0024 (USB-OTG storage fix)",
           b"USB-OTG: storage fix active for" in recovery_bin)
+    check("recovery binary carries only the explicit A146P OTA aliases",
+          b"a146p,a14xm,a14xmxx" in recovery_bin)
     usb_role = entries.get("system/bin/usb_role.sh", (0, b""))[1]
     check("usb_role script supports host/device/auto",
           all(word in usb_role for word in (b"host", b"device", b"auto")))
@@ -299,12 +301,43 @@ def main():
     check("init rc imports Samsung rc",
           "import /init.recovery.samsung.rc" in initrc)
     check("init rc configfs USB rules", "sys.usb.configfs" in initrc)
+    check("init rc starts the A146P identity initializer",
+          "exec_start a146p-identity" in initrc and
+          "service a146p-identity" in initrc)
+    identity = entries.get("system/bin/a146p_identity.sh", (0, b""))[1]
+    identity_values = (
+        b"set_identity ro.product.device a14xm",
+        b"set_identity ro.product.vendor.device a14xm",
+        b"set_identity ro.build.product a14xm",
+        b"set_identity ro.product.name a14xmxx",
+        b"set_identity ro.product.model SM-A146P",
+        b"set_identity ro.product.brand samsung",
+        b"set_identity ro.product.manufacturer samsung",
+        b"set_identity ro.twrp.device a146p",
+    )
+    check("identity initializer uses only explicit A146P values",
+          all(value in identity for value in identity_values),
+          "missing: %s" % ", ".join(
+              value.decode() for value in identity_values
+              if value not in identity))
+    check("OTA assertion aliases are limited to A146P names",
+          "TARGET_OTA_ASSERT_DEVICE := a146p,a14xm,a14xmxx" in
+          open(os.path.join(TREE, "BoardConfig.mk")).read())
+    check("identity init leaves the bootloader property untouched",
+          "ro.bootloader property and build fingerprint are untouched" in
+          initrc)
+    check("diagnostics include identity and crypto properties",
+          "device identity properties" in diag and
+          "encryption properties (no key material)" in diag and
+          "ro.twrp.target.devices" in diag and
+          "ro.crypto.metadata.enabled" in diag)
 
     required = (
         "init", "default.prop", "system/etc/twrp.flags",
         "system/etc/recovery.fstab", "init.recovery.samsung.rc",
         "sbin/twrp-diag.sh", "system/bin/usb_restrict.sh",
         "system/bin/usb_role.sh", "system/bin/usb_role_watch.sh",
+        "system/bin/a146p_identity.sh",
     )
     missing_entries = [name for name in required if name not in entries]
     check("all %d required recovery entries present" % len(required),

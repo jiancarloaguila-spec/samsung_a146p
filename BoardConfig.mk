@@ -44,6 +44,11 @@ TARGET_BOOTLOADER_BOARD_NAME := a146p
 TARGET_BOARD_PLATFORM := mt6833
 TARGET_NO_BOOTLOADER := true
 
+# The Android fingerprint identifies this hardware as a14xm, with product
+# a14xmxx. Keep a146p as the TWRP build target and allow only these known names
+# in OTA metadata checks.
+TARGET_OTA_ASSERT_DEVICE := a146p,a14xm,a14xmxx
+
 # ----------------------------------------------------------------------------
 # Display
 # ----------------------------------------------------------------------------
